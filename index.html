@@ -158,6 +158,16 @@ tbody tr:hover td{background:var(--hover);}
 .choice-btn .t{font-weight:700;}
 .choice-btn .d{font-size:12px;color:var(--muted);}
 .note{font-size:12px;color:var(--muted);padding:10px 18px;border-top:1px solid var(--line);line-height:1.65;}
+.rules{border-top:1px solid var(--line);}
+.rules summary{list-style:none;cursor:pointer;padding:10px 18px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;user-select:none;}
+.rules summary::-webkit-details-marker{display:none;}
+.rules summary::before{content:"▸";font-size:10px;transition:.15s;color:var(--accent);}
+.rules[open] summary::before{transform:rotate(90deg);}
+.rules summary:hover{color:var(--text);}
+.rules .note{border-top:none;padding-top:0;}
+.empty-act{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 16px;color:var(--muted);font-size:13px;}
+.empty-act button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 14px;font-size:12px;cursor:pointer;font-family:inherit;}
+.empty-act button:hover{border-color:var(--accent);color:var(--accent);}
 .sel-ex{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:5px 9px;font-size:12px;max-width:220px;font-family:inherit;}
 .report{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.65;}
 .report b{color:var(--text);}
@@ -253,10 +263,19 @@ tbody tr:hover td{background:var(--hover);}
               <option value="pr">只看破纪录</option>
               <option value="deload">只看建议减载</option>
             </select>
+            <select class="sel-ex" id="progSort" onchange="renderProg()" aria-label="排序方式">
+              <option value="trend">排序：趋势优先</option>
+              <option value="stale">排序：最久没练</option>
+              <option value="weight">排序：重量最大</option>
+              <option value="gap">排序：离目标最远</option>
+            </select>
           </div>
         </div>
         <div class="ana-grid" id="anaGrid"></div>
-        <div class="note" id="engineNote"></div>
+        <details class="rules" id="ruleBox">
+          <summary>判断规则说明（进步/退步判定、加重规则、减载提示）</summary>
+          <div class="note" id="engineNote"></div>
+        </details>
       </div>
     </div>
 
@@ -1228,6 +1247,16 @@ function onProgPartChange(){
   rebuildProgExFilter(document.getElementById('progPartFilter').value);
   renderProg();
 }
+// 清除渐进超负荷页的全部筛选
+function resetProgFilters(){
+  const ids = ['progPartFilter','progExFilter','progFilter','progSort'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if(el && id !== 'progSort') el.value = 'all';
+  });
+  fillProgSelects();
+  renderProg();
+}
 
 function renderProg(){
   const grid = document.getElementById('anaGrid');
@@ -1257,10 +1286,29 @@ function renderProg(){
   }
 
   const order = { up:0, down:1, flat:2 };
-  list.sort((a,b) => (order[a.trend] - order[b.trend]) || b.last.date.localeCompare(a.last.date));
+  const sortSel = document.getElementById('progSort');
+  const sortBy = sortSel ? sortSel.value : 'trend';
+  if(sortBy === 'stale'){
+    // 最久没练的排前面，方便发现被冷落的动作
+    list.sort((a,b) => a.last.date.localeCompare(b.last.date));
+  }else if(sortBy === 'weight'){
+    list.sort((a,b) => (b.bestWeight - a.bestWeight) || b.last.date.localeCompare(a.last.date));
+  }else if(sortBy === 'gap'){
+    // 有目标的按完成度升序（越远越前）；无目标的排最后
+    list.sort((a,b) => {
+      const ga = a.goal ? a.goal.pct : 999, gb = b.goal ? b.goal.pct : 999;
+      return ga - gb;
+    });
+  }else{
+    list.sort((a,b) => (order[a.trend] - order[b.trend]) || b.last.date.localeCompare(a.last.date));
+  }
 
   if(!list.length){
-    grid.innerHTML = '<div class="empty">没有符合条件的动作</div>';
+    const filtering = !(part === 'all' && exOnly === 'all' && filter === 'all');
+    grid.innerHTML = `<div class="empty-act">
+      <div>没有符合条件的动作</div>
+      ${filtering ? '<button onclick="resetProgFilters()">清除全部筛选</button>' : ''}
+    </div>`;
   }else{
     grid.innerHTML = list.map(a => {
       const part = (a.lib && a.lib.part) || a.last.part || '';
