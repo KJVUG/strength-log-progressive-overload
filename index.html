@@ -852,7 +852,7 @@ function num(v){
 }
 
 function parseWorkbook(wb){
-  const out = { logs:[], lib:[], skipped:[], sheets:[] };
+  const out = { logs:[], lib:[], goals:{}, skipped:[], sheets:[] };
   wb.SheetNames.forEach(sn => {
     const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header:1, defval:null, raw:false });
     if(!rows || !rows.length) return;
@@ -864,6 +864,12 @@ function parseWorkbook(wb){
       if(/动作/.test(joined) && /(重量|组数|次数|部位)/.test(joined)){ hi = i; header = r; break; }
     }
     if(hi < 0){
+      // 说明性表格（如导出的「指标说明」）不是数据表，静默忽略，避免导入预览里出现无意义的「跳过」告警
+      const first = (rows[0] || []).map(c => String(c == null ? '' : c).trim());
+      const looksLikeDoc = /说明|指标|规则|readme|note|help/i.test(sn)
+        || /^(指标|规则|说明|定义)/.test(first[0] || '')
+        || first.length <= 2;
+      if(looksLikeDoc) return;
       out.skipped.push({ sheet:sn, row:'-', reason:'未找到可识别表头（需含「动作」与「重量/组数/次数/部位」）' });
       return;
     }
@@ -879,8 +885,16 @@ function parseWorkbook(wb){
           cStart=idx('参考起始重量','起始重量'), cMuscle=idx('目标肌群'), cType=idx('类型'),
           cEquip=idx('器械'), cLevel=idx('难度'), cDay=idx('训练日');
 
+    // 「目标」列需精确匹配：动作库里的「目标肌群 / 目标次数区间」不能被误认
+    const cGoal = H.findIndex(h => h === '目标' || h === '目标重量');
     const isLogSheet = cSets >= 0 && cReps >= 0 && cWeight >= 0 && cDate >= 0;
     const isLibSheet = !isLogSheet && cLibName >= 0 && (cTarget >= 0 || cStart >= 0 || cMuscle >= 0);
+    const cBest1rm = idx('最佳1RM', '最佳 1RM');
+    const cRecent  = idx('最近日期', '最近训练');
+    const cSuggest = idx('建议');
+    // 汇总表：有「动作」再加任意一个派生指标列即可识别；旧版导出没有「目标」列也应被认作汇总表
+    const isSummarySheet = !isLogSheet && !isLibSheet && cEx >= 0
+      && (cGoal >= 0 || cBest1rm >= 0 || cRecent >= 0 || cSuggest >= 0);
 
     if(isLogSheet){
       out.sheets.push(`${sn}（训练记录）`);
@@ -930,8 +944,20 @@ function parseWorkbook(wb){
           note: cNote >= 0 ? String(r[cNote] || '').trim() : ''
         });
       }
+    } else if(isSummarySheet){
+      // 渐进超负荷汇总：只取「动作 + 目标」，其余列都是可重算的派生指标
+      out.sheets.push(`${sn}（目标重量）`);
+      if(cGoal >= 0){
+        for(let i = hi + 1; i < rows.length; i++){
+          const r = rows[i] || [];
+          const name = String(r[cEx] || '').trim();
+          if(!name) continue;
+          const t = num(r[cGoal]);
+          if(t > 0) out.goals[name] = t;
+        }
+      }
     } else {
-      out.skipped.push({ sheet:sn, row:'-', reason:'表头既不像训练记录也不像动作库，已忽略' });
+      out.skipped.push({ sheet:sn, row:'-', reason:'表头既不像训练记录/动作库，也不像渐进超负荷汇总，已忽略' });
     }
   });
   const seen = new Set();
@@ -946,7 +972,7 @@ function showImportReport(res){
   const more = res.skipped.length - top.length;
   document.getElementById('importReport').innerHTML = `
     <div><b>识别到工作表：</b>${res.sheets.length ? res.sheets.map(esc).join('、') : '无'}</div>
-    <div style="margin-top:4px"><b>可导入：</b>训练记录 <b>${res.logs.length}</b> 条　动作库 <b>${res.lib.length}</b> 个</div>
+    <div style="margin-top:4px"><b>可导入：</b>训练记录 <b>${res.logs.length}</b> 条　动作库 <b>${res.lib.length}</b> 个　目标重量 <b>${Object.keys(res.goals || {}).length}</b> 个</div>
     ${res.skipped.length
       ? `<div style="margin-top:6px;color:var(--bad)"><b>跳过 ${res.skipped.length} 处</b>（不会导入）：</div>
          <ul>${top.map(s => `<li>${esc(s.sheet)} 第 ${esc(s.row)} 行：${esc(s.reason)}</li>`).join('')}
@@ -966,9 +992,10 @@ function confirmImport(mode){
 }
 function applyImport(res, mode){
   snapshot(mode === 'overwrite' ? '覆盖导入' : '合并导入');
+  const goalCount = Object.keys(res.goals || {}).length;
   if(mode === 'overwrite'){
-    state = { lib: res.lib.slice(), logs: res.logs.slice(), goals: {} };
-    toast(`已覆盖：${res.logs.length} 条记录、${res.lib.length} 个动作`);
+    state = { lib: res.lib.slice(), logs: res.logs.slice(), goals: Object.assign({}, res.goals) };
+    toast(`已覆盖：${res.logs.length} 条记录、${res.lib.length} 个动作、${goalCount} 个目标`);
   }else{
     res.lib.forEach(x => {
       const e = state.lib.find(v => v.name === x.name);
@@ -981,7 +1008,13 @@ function applyImport(res, mode){
     const exist = new Set(state.logs.map(key));
     let added = 0;
     res.logs.forEach(l => { if(!exist.has(key(l))){ state.logs.push(l); exist.add(key(l)); added++; } });
-    toast(`已合并：新增 ${added} 条，跳过重复 ${res.logs.length - added} 条`);
+    // 目标：文件里有值的以文件为准，文件没写的保留本地已有目标
+    let goalTouched = 0;
+    Object.keys(res.goals || {}).forEach(n => {
+      if(state.goals[n] !== res.goals[n]) goalTouched++;
+      state.goals[n] = res.goals[n];
+    });
+    toast(`已合并：新增 ${added} 条，跳过重复 ${res.logs.length - added} 条，目标 ${goalTouched} 个更新`);
   }
   ensureLibFromLogs();
   save();
@@ -1018,6 +1051,14 @@ function exportExcel(){
   if(typeof XLSX === 'undefined'){ toast('缺少 Excel 库，无法导出'); return; }
   if(!state.logs.length && !state.lib.length){ toast('暂无数据可导出'); return; }
 
+  const wb = buildWorkbook();
+  const now = new Date();
+  XLSX.writeFile(wb, `${now.getFullYear()}年${now.getMonth()+1}月力量训练日志-渐进超负荷.xlsx`);
+  toast('已导出 Excel（含指标说明与目标重量）');
+}
+
+// 只负责组装工作簿（训练记录 / 动作库 / 渐进超负荷汇总 / 指标说明），不触发下载
+function buildWorkbook(){
   const wb = XLSX.utils.book_new();
 
   const logHead = ['日期','星期','状态','训练部位','动作','组数','次数','重量kg','RPE','组容量kg','估算1RMkg','备注'];
@@ -1045,8 +1086,13 @@ function exportExcel(){
     a.trend === 'up' ? '进步' : a.trend === 'down' ? '退步' : '维持',
     (a.isPRWeight || a.isPRe1rm) ? '是' : '',
     a.suggest.act, a.suggest.target,
-    a.goal ? fmt(a.goal.target) : '', a.goal ? Math.round(a.goal.pct) + '%' : ''
+    a.goal ? (Number(a.goal.target) || '') : '', a.goal ? Math.round(a.goal.pct) + '%' : ''
   ]);
+  // 只设了目标、还没有训练记录的动作：补一行，保证「目标」能随导出/导入完整往返
+  Object.keys(state.goals || {}).forEach(n => {
+    const t = Number(state.goals[n]) || 0;
+    if(t > 0 && !exNames.includes(n)) anaRows.push([n, '', '', '', '', '', '', '', '', '', '', t, '']);
+  });
   const ws3 = XLSX.utils.aoa_to_sheet([anaHead].concat(anaRows));
   ws3['!cols'] = [{wch:18},{wch:13},{wch:10},{wch:12},{wch:10},{wch:9},{wch:6},{wch:8},{wch:10},{wch:12},{wch:12},{wch:9},{wch:8}];
   XLSX.utils.book_append_sheet(wb, ws3, '渐进超负荷汇总');
@@ -1067,9 +1113,7 @@ function exportExcel(){
   ws4['!cols'] = [{wch:16},{wch:80}];
   XLSX.utils.book_append_sheet(wb, ws4, '指标说明');
 
-  const now = new Date();
-  XLSX.writeFile(wb, `${now.getFullYear()}年${now.getMonth()+1}月力量训练日志-渐进超负荷.xlsx`);
-  toast('已导出 Excel（含指标说明）');
+  return wb;
 }
 
 /* ============================================================================
