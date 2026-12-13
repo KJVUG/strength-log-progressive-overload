@@ -47,7 +47,8 @@ header h1{font-size:17px;font-weight:800;letter-spacing:.3px;background:linear-g
 .btn.icon svg{width:17px;height:17px;}
 main{max-width:1280px;margin:0 auto;padding:18px;}
 .banner{display:flex;align-items:center;gap:10px;background:rgba(255,93,108,.12);border:1px solid var(--bad);color:var(--text);border-radius:11px;padding:10px 14px;font-size:13px;margin-bottom:14px;}
-.banner .ico{font-size:16px;}
+.banner .ico{display:flex;align-items:center;}
+.banner .ico svg{width:17px;height:17px;}
 .banner .txt{flex:1;}
 .banner.info{background:rgba(255,184,77,.12);border-color:var(--warn);}
 .nav{display:flex;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:5px;margin-bottom:16px;overflow-x:auto;}
@@ -77,10 +78,12 @@ tbody tr:hover td{background:var(--hover);}
 .tag.leg{color:#3ddc84;border-color:#3ddc8455;background:#3ddc8414;}
 .tag.arm{color:#b98bff;border-color:#b98bff55;background:#b98bff14;}
 .tag.core{color:#22d3ee;border-color:#22d3ee55;background:#22d3ee14;}
-.badge-up{color:var(--good);font-weight:700;}
-.badge-down{color:var(--bad);font-weight:700;}
-.badge-flat{color:var(--warn);font-weight:700;}
-.pr{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:800;color:#3a2a00;background:linear-gradient(135deg,#ffd76a,#f5a623);border:1px solid #d9930f;}
+.badge-up,.badge-down,.badge-flat{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid;white-space:nowrap;line-height:1.45;}
+.badge-up{color:var(--good);background:color-mix(in srgb,var(--good) 12%,transparent);border-color:color-mix(in srgb,var(--good) 38%,transparent);}
+.badge-down{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:color-mix(in srgb,var(--bad) 38%,transparent);}
+.badge-flat{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 38%,transparent);}
+.pr{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 6px;border-radius:20px;font-size:10.5px;font-weight:800;color:#3a2a00;background:linear-gradient(135deg,#ffd76a,#f5a623);border:1px solid #d9930f;line-height:1.5;}
+.pr svg{width:11px;height:11px;}
 .status{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;}
 .status.ok{color:var(--good);background:#3ddc8414;border:1px solid #3ddc8455;}
 .status.part{color:var(--warn);background:#ffb84d14;border:1px solid #ffb84d55;}
@@ -104,35 +107,55 @@ tbody tr:hover td{background:var(--hover);}
 .hm-cell.future{opacity:.22;}
 .hm-legend{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap;}
 .hm-legend .hm-cell{width:11px;height:11px;}
-.ana-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;padding:16px;}
-.ana-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px;transition:.15s;}
+.ana-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;padding:16px;}
+.ana-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:10px;transition:.15s;}
 .ana-card:hover{border-color:var(--accent);}
 .ana-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 .ana-head .nm{font-weight:700;font-size:14px;}
 .ana-head .right{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-.ana-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 9px;}
-.stat .k{font-size:10px;color:var(--muted);margin-bottom:1px;}
-.stat .v{font-size:15px;font-weight:700;}
-.goal{display:flex;flex-direction:column;gap:5px;}
-.goal-top{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);flex-wrap:wrap;}
-.goal-bar{height:8px;border-radius:5px;background:var(--panel);border:1px solid var(--line);overflow:hidden;}
-.goal-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--c3));border-radius:4px;transition:width .3s;}
-.goal-set{font-size:11px;color:var(--accent);cursor:pointer;background:none;border:none;padding:0;text-decoration:underline;font-family:inherit;align-self:flex-start;}
-.suggest{border-radius:10px;padding:10px 12px;border:1px solid;display:flex;gap:10px;align-items:flex-start;}
-.suggest.increase{border-color:#3ddc8455;background:#3ddc8410;}
-.suggest.hold{border-color:#ffb84d55;background:#ffb84d10;}
-.suggest.decrease{border-color:#ff5d6c55;background:#ff5d6c10;}
-.suggest.deload{border-color:#7c5cff66;background:#7c5cff12;}
-.suggest .ico{font-size:18px;line-height:1.2;}
+/* 主视觉：下次训练建议 */
+.suggest{border-radius:11px;padding:11px 12px;border:1px solid;display:flex;gap:10px;align-items:flex-start;}
+.suggest.increase{border-color:color-mix(in srgb,var(--good) 34%,transparent);background:color-mix(in srgb,var(--good) 8%,transparent);}
+.suggest.hold{border-color:color-mix(in srgb,var(--warn) 34%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent);}
+.suggest.decrease{border-color:color-mix(in srgb,var(--bad) 34%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent);}
+.suggest.deload{border-color:color-mix(in srgb,var(--accent2) 38%,transparent);background:color-mix(in srgb,var(--accent2) 10%,transparent);}
+.suggest .ico{width:28px;height:28px;flex:0 0 auto;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.suggest .ico svg{width:16px;height:16px;}
+.suggest.increase .ico{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good);}
+.suggest.hold .ico{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);}
+.suggest.decrease .ico{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);}
+.suggest.deload .ico{background:color-mix(in srgb,var(--accent2) 18%,transparent);color:var(--accent2);}
 .suggest .body{flex:1;min-width:0;}
-.suggest .act{font-weight:800;font-size:13px;}
+.suggest .s-top{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;}
+.suggest .act{font-weight:700;font-size:12px;letter-spacing:.5px;}
 .suggest .act.increase{color:var(--good);}
 .suggest .act.hold{color:var(--warn);}
 .suggest .act.decrease{color:var(--bad);}
 .suggest .act.deload{color:var(--accent2);}
-.suggest .txt{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45;}
-.suggest .target{font-size:17px;font-weight:800;color:var(--text);}
+.suggest .txt{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55;}
+.suggest .target{font-size:20px;font-weight:800;color:var(--text);line-height:1.15;letter-spacing:-.3px;}
+/* 紧凑数据条 */
+.data-strip{display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+.data-strip .cell{flex:1;padding:6px 9px;display:flex;flex-direction:column;gap:1px;min-width:0;border-right:1px solid var(--line);}
+.data-strip .cell:last-child{border-right:none;}
+.data-strip .k{font-size:10px;color:var(--muted);white-space:nowrap;}
+.data-strip .v{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* 最近一次 + 趋势线 */
+.recent-row{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);}
+.recent-row .spark{margin-left:auto;flex:0 0 auto;}
+/* 目标进度 + 按钮 */
+.goal{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);}
+.goal-txt{white-space:nowrap;}
+.goal-txt b{color:var(--text);font-size:12px;}
+.goal-bar{flex:1;min-width:40px;height:7px;border-radius:5px;background:var(--panel);border:1px solid var(--line);overflow:hidden;}
+.goal-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--c3));transition:width .3s;}
+.goal-pct{font-weight:700;color:var(--accent);font-size:11.5px;white-space:nowrap;}
+/* 卡片内小按钮 */
+.btn-mini{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;line-height:1.3;}
+.btn-mini:hover{border-color:var(--accent);color:var(--accent);}
+.btn-mini svg{width:12px;height:12px;}
+.btn-mini.ghost{color:var(--muted);border-style:dashed;align-self:flex-start;}
+.btn-mini.ghost:hover{color:var(--accent);border-color:var(--accent);}
 .spark{display:block;}
 .modal-mask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px);overflow:auto;}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.5);margin:auto;}
@@ -148,6 +171,7 @@ tbody tr:hover td{background:var(--hover);}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
 .icon-btn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:13px;transition:.15s;margin-left:4px;font-family:inherit;}
+.icon-btn svg{width:13px;height:13px;}
 .icon-btn:hover{border-color:var(--bad);color:var(--bad);}
 .icon-btn.edit:hover{border-color:var(--accent);color:var(--accent);}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 8px 30px rgba(0,0,0,.45);display:flex;align-items:center;gap:12px;}
@@ -172,7 +196,7 @@ tbody tr:hover td{background:var(--hover);}
 .report{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.65;}
 .report b{color:var(--text);}
 .report ul{margin:6px 0 0 16px;color:var(--muted);}
-@media(max-width:640px){main{padding:12px;}header{padding:10px 12px;}.kpis{grid-template-columns:repeat(2,1fr);}.ana-stats{grid-template-columns:1fr 1fr;}.ana-stats .stat:nth-child(3){grid-column:1 / -1;}.row3{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){main{padding:12px;}header{padding:10px 12px;}.kpis{grid-template-columns:repeat(2,1fr);}.data-strip .k{font-size:9.5px;}.row3{grid-template-columns:1fr 1fr;}}
 </style>
 </head>
 <body>
@@ -199,7 +223,7 @@ tbody tr:hover td{background:var(--hover);}
   <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
   <div id="libBanner" class="banner info hidden"></div>
   <div id="storageBanner" class="banner hidden">
-    <span class="ico">⚠️</span>
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5L2.8 20h18.4L12 4.5z"/><path d="M12 10v4M12 17h.01"/></svg></span>
     <span class="txt" id="storageMsg"></span>
     <button class="btn primary" onclick="exportExcel()">立即导出备份</button>
   </div>
@@ -415,6 +439,23 @@ const LS_KEY = 'strength_log_v2';
 const LS_KEY_V1 = 'strength_log_v1';
 const LS_THEME = 'strength_theme';
 
+/* 线性图标表：统一 24×24 视图框、currentColor 描边，替代 emoji */
+const ICON = {
+  increase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-7"/><path d="M15 8h5v5"/></svg>',
+  hold:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>',
+  decrease: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 7 7"/><path d="M15 16h5v-5"/></svg>',
+  deload:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>',
+  timer:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M9 2.5h6"/></svg>',
+  trophy:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v4.5a5 5 0 01-10 0V4z"/><path d="M17 5.5h2.2a1.8 1.8 0 010 3.6H17M7 5.5H4.8a1.8 1.8 0 000 3.6H7"/></svg>',
+  pencil:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 20H21"/><path d="M16.4 3.6a2.1 2.1 0 013 3L7.5 18.5 3 20l1.5-4.5L16.4 3.6z"/></svg>',
+  plus:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  target:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
+  x:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+  trash:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5a1.5 1.5 0 001.5 1.4h6.4a1.5 1.5 0 001.5-1.4L18 7"/><path d="M10 11v6M14 11v6"/></svg>',
+  warn:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5L2.8 20h18.4L12 4.5z"/><path d="M12 10v4M12 17h.01"/></svg>'
+};
+
 /* ============================================================================
  * §1  UTIL —— 日期 / 转义 / 格式化
  * ========================================================================== */
@@ -536,33 +577,33 @@ function buildSuggest(lib, last, range){
   const sets = last.sets || 3;
 
   if(range.isTime){
-    return { type:'hold', icon:'⏱️', act:'维持', target:'保持节奏',
+    return { type:'hold', icon:'timer', act:'维持', target:'保持节奏',
       text:`计时动作，保持当前强度，逐步延长每次时长（目标 ${repTxt}）。` };
   }
   if(step === 0){
     if(r >= range.max && (rpe == null || rpe <= ENGINE.rpeIncreaseMax)){
-      return { type:'increase', icon:'📈', act:'加次数/负重', target:`${r+2} 次`,
+      return { type:'increase', icon:'increase', act:'加次数/负重', target:`${r+2} 次`,
         text:`自重动作已打满 ${range.max} 次，建议每组做到 ${r+2} 次，或增加负重。` };
     }
-    return { type:'hold', icon:'⏸️', act:'维持', target:`${range.max} 次`,
+    return { type:'hold', icon:'hold', act:'维持', target:`${range.max} 次`,
       text:`自重动作，先把每组次数稳定冲到 ${range.max} 次上限。` };
   }
   if(range.min > 0 && r < range.min){
     const nw = Math.max(0, roundStep(w - step, equip));
-    return { type:'decrease', icon:'📉', act:'减重', target:`${fmt(nw)} kg`,
+    return { type:'decrease', icon:'decrease', act:'减重', target:`${fmt(nw)} kg`,
       text:`本次每组仅 ${r} 次，低于目标下限 ${range.min}，建议减到 ${fmt(nw)} kg（−${fmt(step)}）把次数做回区间内。` };
   }
   if(rpe != null && rpe >= ENGINE.rpeDanger){
-    return { type:'hold', icon:'😮‍💨', act:'维持', target:`${fmt(w)} kg`,
+    return { type:'hold', icon:'hold', act:'维持', target:`${fmt(w)} kg`,
       text:`本次 RPE ${fmt(rpe)} 接近力竭，建议维持 ${fmt(w)} kg，先把 RPE 压到 ${ENGINE.rpeIncreaseMax} 以内。` };
   }
   if(r >= range.max && (rpe == null || rpe <= ENGINE.rpeIncreaseMax)){
     const nw = roundStep(w + step, equip);
     const pct = w > 0 ? ((step / w) * 100).toFixed(1) : '—';
-    return { type:'increase', icon:'📈', act:'加重', target:`${fmt(nw)} kg`,
+    return { type:'increase', icon:'increase', act:'加重', target:`${fmt(nw)} kg`,
       text:`次数打满 ${range.max} 且 RPE ${rpe == null ? '未记录' : fmt(rpe)} ≤ ${ENGINE.rpeIncreaseMax}，建议下次加到 ${fmt(nw)} kg（+${fmt(step)}，约 +${pct}%），保持 ${sets} 组。` };
   }
-  return { type:'hold', icon:'⏸️', act:'维持', target:`${fmt(w)} kg`,
+  return { type:'hold', icon:'hold', act:'维持', target:`${fmt(w)} kg`,
     text:`次数 ${r} 在区间 ${range.min}-${range.max} 内，建议维持 ${fmt(w)} kg，先把每组推到 ${range.max} 次再加重。` };
 }
 
@@ -823,7 +864,7 @@ function showImportReport(res){
       ? `<div style="margin-top:6px;color:var(--bad)"><b>跳过 ${res.skipped.length} 处</b>（不会导入）：</div>
          <ul>${top.map(s => `<li>${esc(s.sheet)} 第 ${esc(s.row)} 行：${esc(s.reason)}</li>`).join('')}
          ${more > 0 ? `<li>…另有 ${more} 处未列出</li>` : ''}</ul>`
-      : `<div style="margin-top:6px;color:var(--good)">✓ 全部解析成功，无跳过行</div>`}`;
+      : `<div style="margin-top:6px;color:var(--good);display:flex;align-items:center;gap:5px">${ICON.check}全部解析成功，无跳过行</div>`}`;
 
   // 没有任何可导入内容时，隐藏覆盖/合并按钮，避免误点无反应
   const acts = document.getElementById('importActions');
@@ -1316,19 +1357,20 @@ function renderProg(){
       const trendBadge = a.trend === 'up' ? `<span class="badge-up">▲ 进步 ${(a.delta*100).toFixed(1)}%</span>`
                       : a.trend === 'down' ? `<span class="badge-down">▼ 退步 ${Math.abs(a.delta*100).toFixed(1)}%</span>`
                       : `<span class="badge-flat">● 维持</span>`;
-      const prBadge = (a.isPRWeight || a.isPRe1rm) ? '<span class="pr">🏆 新纪录</span>' : '';
+      const prBadge = (a.isPRWeight || a.isPRe1rm) ? `<span class="pr">${ICON.trophy}新纪录</span>` : '';
       const color = a.trend === 'up' ? cssVar('--good') : a.trend === 'down' ? cssVar('--bad') : cssVar('--warn');
       const s = a.suggest;
 
       const goalHtml = a.goal
         ? `<div class="goal">
-             <div class="goal-top"><span>目标 ${esc(fmt(a.goal.target))} kg</span>
-               <span>当前最好 ${esc(fmt(a.goal.current))} kg</span>
-               <span style="margin-left:auto;font-weight:700;color:var(--accent)">${Math.round(a.goal.pct)}%</span>
-               <button class="goal-set js-goal" data-ex="${esc(a.exName)}">改</button></div>
+             <span class="goal-txt">目标 <b>${esc(fmt(a.goal.target))}</b> kg</span>
              <div class="goal-bar"><div class="goal-fill" style="width:${a.goal.pct}%"></div></div>
+             <span class="goal-pct">${Math.round(a.goal.pct)}%</span>
+             <button class="btn-mini js-goal" data-ex="${esc(a.exName)}" title="修改目标重量">${ICON.pencil}修改</button>
            </div>`
-        : `<button class="goal-set js-goal" data-ex="${esc(a.exName)}">＋ 设定目标重量</button>`;
+        : `<div class="goal">
+             <button class="btn-mini ghost js-goal" data-ex="${esc(a.exName)}">${ICON.target}设定目标重量</button>
+           </div>`;
 
       return `<div class="ana-card">
         <div class="ana-head">
@@ -1337,25 +1379,26 @@ function renderProg(){
           ${prBadge}
           <div class="right">${trendBadge}</div>
         </div>
-        <div class="ana-stats">
-          <div class="stat"><div class="k">历史最大重量</div><div class="v">${esc(fmt(a.bestWeight))}<span style="font-size:11px">kg</span></div></div>
-          <div class="stat"><div class="k">最佳估算1RM</div><div class="v">${esc(fmt(a.bestE1rm))}<span style="font-size:11px">kg</span></div></div>
-          <div class="stat"><div class="k">最近训练</div><div class="v" style="font-size:12px">${esc(a.last.date.slice(5))}</div></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)">
-          <span>最近 ${esc(fmt(a.last.weight))}kg × ${esc(a.last.reps)}${a.last.rpe ? (' @RPE' + esc(a.last.rpe)) : ''}</span>
-          <span style="margin-left:auto">${sparkline(a.e1rms, 120, 30, color)}</span>
-        </div>
-        ${goalHtml}
         <div class="suggest ${s.type}">
-          <div class="ico" aria-hidden="true">${s.icon}</div>
+          <div class="ico" aria-hidden="true">${ICON[s.icon] || ICON.hold}</div>
           <div class="body">
-            <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
-              <span class="act ${s.type}">${esc(s.act)}</span><span class="target">${esc(s.target)}</span>
+            <div class="s-top">
+              <span class="act ${s.type}">${esc(s.act)}</span>
+              <span class="target">${esc(s.target)}</span>
             </div>
             <div class="txt">${s.text}</div>
           </div>
         </div>
+        <div class="data-strip">
+          <div class="cell"><span class="k">历史最大</span><span class="v">${esc(fmt(a.bestWeight))} kg</span></div>
+          <div class="cell"><span class="k">最佳 1RM</span><span class="v">${esc(fmt(a.bestE1rm))} kg</span></div>
+          <div class="cell"><span class="k">最近训练</span><span class="v">${esc(a.last.date.slice(5))}</span></div>
+        </div>
+        <div class="recent-row">
+          <span>最近 ${esc(fmt(a.last.weight))} kg × ${esc(a.last.reps)}${a.last.rpe ? ' @RPE' + esc(a.last.rpe) : ''}</span>
+          <span class="spark">${sparkline(a.e1rms, 108, 26, color)}</span>
+        </div>
+        ${goalHtml}
       </div>`;
     }).join('');
   }
@@ -1406,8 +1449,8 @@ function renderLogs(){
       <td class="mono">${vol ? esc(fmt(vol)) : '—'}</td>
       <td class="mono">${e1 ? esc(fmt(e1)) : '—'}</td>
       <td>
-        <button class="icon-btn edit" title="编辑" aria-label="编辑" onclick="openLogModal('${esc(l.id)}')">✎</button>
-        <button class="icon-btn" title="删除" aria-label="删除" onclick="delLog('${esc(l.id)}')">✕</button>
+        <button class="icon-btn edit" title="编辑" aria-label="编辑" onclick="openLogModal('${esc(l.id)}')">${ICON.pencil}</button>
+        <button class="icon-btn" title="删除" aria-label="删除" onclick="delLog('${esc(l.id)}')">${ICON.trash}</button>
       </td>
     </tr>`;
   }).join('');
@@ -1436,8 +1479,8 @@ function renderLib(){
       <td>${x.startWeight ? esc(fmt(x.startWeight)) + ' kg' : '—'}</td>
       <td style="color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(x.note || '—')}</td>
       <td>
-        <button class="icon-btn edit" title="编辑" aria-label="编辑" onclick="openLibModal('${esc(x.id)}')">✎</button>
-        <button class="icon-btn" title="删除" aria-label="删除" onclick="delLib('${esc(x.id)}')">✕</button>
+        <button class="icon-btn edit" title="编辑" aria-label="编辑" onclick="openLibModal('${esc(x.id)}')">${ICON.pencil}</button>
+        <button class="icon-btn" title="删除" aria-label="删除" onclick="delLib('${esc(x.id)}')">${ICON.trash}</button>
       </td>
     </tr>`;
   }).join('');
