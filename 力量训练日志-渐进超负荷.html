@@ -84,18 +84,21 @@ tbody tr:hover td{background:var(--hover);}
 .badge-flat{color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:color-mix(in srgb,var(--warn) 38%,transparent);}
 .pr{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 6px;border-radius:20px;font-size:10.5px;font-weight:800;color:#3a2a00;background:linear-gradient(135deg,#ffd76a,#f5a623);border:1px solid #d9930f;line-height:1.5;}
 .pr svg{width:11px;height:11px;}
+.badge-up svg,.badge-down svg,.badge-flat svg{width:12px;height:12px;flex:0 0 auto;}
 .status{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;}
 .status.ok{color:var(--good);background:#3ddc8414;border:1px solid #3ddc8455;}
 .status.part{color:var(--warn);background:#ffb84d14;border:1px solid #ffb84d55;}
 .empty{padding:30px;text-align:center;color:var(--muted);font-size:13px;}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;}
 .hidden{display:none!important;}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px;align-items:stretch;}
 @media(max-width:820px){.charts{grid-template-columns:1fr;}}
-.chart-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;}
-.chart-box h3{font-size:13px;font-weight:700;margin-bottom:2px;}
-.chart-box .cap{font-size:11px;color:var(--muted);margin-bottom:10px;}
-.chart-wrap{position:relative;height:230px;}
+.chart-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;min-width:0;}
+.chart-box h3{font-size:13px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chart-box .cap{font-size:11px;color:var(--muted);margin-bottom:10px;min-height:16px;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.chart-wrap{position:relative;flex:1 1 auto;height:230px;min-height:230px;}
+/* 雷达图按 x/y 独立缩放，容器过宽会被拉成椭圆 → 限定为近方形并居中 */
+.chart-box--square .chart-wrap{max-width:288px;margin:0 auto;}
 .heatmap{padding:6px 16px 16px;overflow-x:auto;}
 .hm-grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;min-width:520px;}
 .hm-cell{width:14px;height:14px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);}
@@ -105,51 +108,90 @@ tbody tr:hover td{background:var(--hover);}
 .hm-cell.l3{background:color-mix(in srgb, var(--c3) 72%, var(--panel2));}
 .hm-cell.l4{background:var(--c3);}
 .hm-cell.future{opacity:.22;}
+.hm-cell{cursor:pointer;transition:box-shadow .12s;}
+.hm-cell:hover{box-shadow:0 0 0 1.5px var(--accent);}
 .hm-legend{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap;}
 .hm-legend .hm-cell{width:11px;height:11px;}
-.ana-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;padding:16px;}
-.ana-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:10px;transition:.15s;}
+.ana-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:14px;padding:16px;}
+.ana-card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;
+  display:flex;flex-direction:column;gap:11px;transition:.15s;font-variant-numeric:tabular-nums;}
 .ana-card:hover{border-color:var(--accent);}
-.ana-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
-.ana-head .nm{font-weight:700;font-size:14px;}
-.ana-head .right{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+/* 头部：左＝部位+动作名+纪录徽章（可截断），右＝趋势徽章（不压缩） */
+.ana-head{display:flex;align-items:center;gap:8px;}
+.ana-head .ana-title{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;}
+.ana-head .ana-title .tag{flex:0 0 auto;font-size:10.5px;padding:1px 7px;line-height:1.55;}
+.ana-head .nm{font-size:15px;font-weight:700;letter-spacing:-.2px;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ana-head .ana-title .pr{flex:0 0 auto;}
+.ana-head .right{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;}
 /* 主视觉：下次训练建议 */
 .suggest{border-radius:11px;padding:11px 12px;border:1px solid;display:flex;gap:10px;align-items:flex-start;}
 .suggest.increase{border-color:color-mix(in srgb,var(--good) 34%,transparent);background:color-mix(in srgb,var(--good) 8%,transparent);}
 .suggest.hold{border-color:color-mix(in srgb,var(--warn) 34%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent);}
 .suggest.decrease{border-color:color-mix(in srgb,var(--bad) 34%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent);}
 .suggest.deload{border-color:color-mix(in srgb,var(--accent2) 38%,transparent);background:color-mix(in srgb,var(--accent2) 10%,transparent);}
-.suggest .ico{width:28px;height:28px;flex:0 0 auto;border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.suggest .ico{width:27px;height:27px;flex:0 0 auto;border-radius:8px;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;}
 .suggest .ico svg{width:16px;height:16px;}
 .suggest.increase .ico{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good);}
 .suggest.hold .ico{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);}
 .suggest.decrease .ico{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad);}
 .suggest.deload .ico{background:color-mix(in srgb,var(--accent2) 18%,transparent);color:var(--accent2);}
-.suggest .body{flex:1;min-width:0;}
-.suggest .s-top{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;}
-.suggest .act{font-weight:700;font-size:12px;letter-spacing:.5px;}
+.suggest .body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.suggest .s-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.suggest .act{font-weight:700;font-size:11px;letter-spacing:.9px;line-height:1.3;}
 .suggest .act.increase{color:var(--good);}
 .suggest .act.hold{color:var(--warn);}
 .suggest .act.decrease{color:var(--bad);}
 .suggest .act.deload{color:var(--accent2);}
-.suggest .txt{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55;}
-.suggest .target{font-size:20px;font-weight:800;color:var(--text);line-height:1.15;letter-spacing:-.3px;}
+.suggest .txt{font-size:11.5px;color:var(--muted);line-height:1.55;}
+.suggest .target{font-size:21px;font-weight:800;color:var(--text);line-height:1.1;letter-spacing:-.4px;}
+.suggest .target em{font-style:normal;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px;}
 /* 紧凑数据条 */
 .data-strip{display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;}
-.data-strip .cell{flex:1;padding:6px 9px;display:flex;flex-direction:column;gap:1px;min-width:0;border-right:1px solid var(--line);}
+.data-strip .cell{flex:1 1 0;padding:6px 10px 7px;display:flex;flex-direction:column;gap:2px;min-width:0;border-right:1px solid var(--line);}
 .data-strip .cell:last-child{border-right:none;}
-.data-strip .k{font-size:10px;color:var(--muted);white-space:nowrap;}
-.data-strip .v{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-/* 最近一次 + 趋势线 */
-.recent-row{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);}
-.recent-row .spark{margin-left:auto;flex:0 0 auto;}
+.data-strip .k{font-size:9.5px;color:var(--muted);white-space:nowrap;letter-spacing:.3px;line-height:1.3;}
+.data-strip .v{font-size:13.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.data-strip .v em{font-style:normal;font-size:10px;font-weight:600;color:var(--muted);margin-left:1px;}
+/* 页脚：最近一次 + 目标，细分割线把「数据区」与「操作区」分开 */
+.ana-foot{display:flex;flex-direction:column;gap:9px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);}
+.recent-row{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);min-height:26px;}
+.recent-row .rt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.recent-row .rt b{color:var(--text);font-weight:700;}
+.recent-row .rt .rpe{color:var(--muted);font-size:11px;}
+.recent-row .spark-wrap{margin-left:auto;margin-right:2px;flex:0 0 auto;display:inline-flex;cursor:crosshair;}
+.spark-wrap .sp-focus{stroke:var(--panel2);stroke-width:1;transition:opacity .1s;}
+.sp-hit{cursor:crosshair;}
+.sp-tip{position:fixed;z-index:400;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:11px;line-height:1.5;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.28);white-space:nowrap;}
+.sp-tip.show{opacity:1;transform:translateY(0);}
+.sp-tip .sp-date{font-size:10px;color:var(--muted);}
+.sp-tip .sp-main{font-size:14px;font-weight:800;}
+.sp-tip .sp-main span{font-size:10px;font-weight:600;color:var(--muted);}
+.sp-tip .sp-sub{font-size:10.5px;color:var(--muted);}
+.sp-tip .sp-sub b{color:var(--text);font-weight:700;}
+.sp-tip .sp-delta{font-size:10.5px;font-weight:700;margin-top:2px;}
+.sp-tip .sp-delta.up{color:var(--good);}
+.sp-tip .sp-delta.down{color:var(--bad);}
+.sp-tip .sp-delta.flat{color:var(--warn);}
+/* 热力图浮层：标题 / 主指标 / 部位胶囊 三段式，替代原来的四行流水 */
+.sp-tip.ht{padding:8px 11px;min-width:150px;}
+.ht-head{font-size:10.5px;font-weight:600;color:var(--text);letter-spacing:.2px;}
+.ht-row{display:flex;align-items:baseline;gap:10px;margin-top:3px;}
+.ht-vol{font-size:17px;font-weight:800;line-height:1.1;letter-spacing:-.4px;}
+.ht-vol em{font-style:normal;font-size:9.5px;font-weight:600;color:var(--muted);margin-left:2px;letter-spacing:0;}
+.ht-meta{margin-left:auto;font-size:10px;color:var(--muted);white-space:nowrap;}
+.ht-parts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.ht-parts .tag{font-size:9.5px;padding:1px 6px;font-weight:600;}
+.ht-empty{font-size:11px;color:var(--muted);margin-top:3px;}
 /* 目标进度 + 按钮 */
-.goal{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);}
-.goal-txt{white-space:nowrap;}
-.goal-txt b{color:var(--text);font-size:12px;}
-.goal-bar{flex:1;min-width:40px;height:7px;border-radius:5px;background:var(--panel);border:1px solid var(--line);overflow:hidden;}
+.goal{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);min-height:24px;}
+.goal-txt{flex:0 0 auto;white-space:nowrap;}
+.goal-txt b{color:var(--text);font-size:12.5px;font-weight:700;}
+.goal-bar{flex:1 1 auto;min-width:36px;height:7px;border-radius:5px;background:var(--panel);border:1px solid var(--line);overflow:hidden;}
 .goal-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--c3));transition:width .3s;}
-.goal-pct{font-weight:700;color:var(--accent);font-size:11.5px;white-space:nowrap;}
+.goal-pct{flex:0 0 auto;min-width:30px;text-align:right;font-weight:700;color:var(--accent);font-size:11px;white-space:nowrap;}
+.goal .btn-mini{flex:0 0 auto;}
 /* 卡片内小按钮 */
 .btn-mini{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;line-height:1.3;}
 .btn-mini:hover{border-color:var(--accent);color:var(--accent);}
@@ -168,6 +210,15 @@ tbody tr:hover td{background:var(--hover);}
 .field span{font-size:12px;color:var(--muted);}
 .field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px 11px;font-size:14px;width:100%;font-family:inherit;}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);}
+/* 数字输入去掉原生微调箭头（暗色下会渲染成白块），日期/下拉跟随主题配色 */
+input[type=number]{appearance:textfield;-moz-appearance:textfield;}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0;}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .sel-ex{color-scheme:dark;}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea,html[data-theme="light"] .sel-ex{color-scheme:light;}
+/* 日期选择器图标在暗色下反色，避免黑图标看不清 */
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.82);opacity:.75;cursor:pointer;}
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator:hover{opacity:1;}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
 .icon-btn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-size:13px;transition:.15s;margin-left:4px;font-family:inherit;}
@@ -196,7 +247,41 @@ tbody tr:hover td{background:var(--hover);}
 .report{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.65;}
 .report b{color:var(--text);}
 .report ul{margin:6px 0 0 16px;color:var(--muted);}
-@media(max-width:640px){main{padding:12px;}header{padding:10px 12px;}.kpis{grid-template-columns:repeat(2,1fr);}.data-strip .k{font-size:9.5px;}.row3{grid-template-columns:1fr 1fr;}}
+@media(max-width:640px){
+  main{padding:12px;}header{padding:10px 12px;}.kpis{grid-template-columns:repeat(2,1fr);}
+  .data-strip .k{font-size:9.5px;}.row3{grid-template-columns:1fr 1fr;}
+  /* 移动端：收紧外边距与内距，但保留四段层级的分隔线 */
+  .ana-grid{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px;}
+  .ana-card{padding:12px;gap:9px;}
+  .ana-head .nm{font-size:14px;}
+  .suggest{padding:10px 11px;}
+  .suggest .target{font-size:19px;}
+  .data-strip .cell{padding:6px 8px 6px;}
+  .data-strip .v{font-size:13px;}
+  .ana-foot{padding-top:9px;gap:8px;}
+  .goal{gap:7px;}
+  .goal-txt{font-size:10.5px;}
+  .goal-pct{min-width:26px;}
+  .goal .btn-mini{font-size:10.5px;padding:3px 7px;}
+}
+@media(max-width:420px){
+  /* 手机端：趋势徽章落到第二行右对齐，把整行宽度让给动作名，避免「手臂-杠…」这种识别性损失 */
+  .ana-head{flex-wrap:wrap;row-gap:6px;}
+  .ana-head .ana-title{flex:1 1 100%;}
+  .ana-head .right{margin-left:auto;}
+}
+@media(max-width:360px){
+  .ana-head{gap:6px;}
+  .ana-head .ana-title{gap:6px;}
+  .ana-head .nm{font-size:13.5px;}
+  .pr{font-size:9.5px;padding:1px 6px;}
+  .badge-up,.badge-down,.badge-flat{font-size:10px;padding:1px 6px;gap:2px;}
+  .badge-up svg,.badge-down svg,.badge-flat svg{width:10px;height:10px;}
+  .goal{gap:6px;}
+  .goal-bar{min-width:24px;}
+  .goal-pct{min-width:22px;}
+  .goal .btn-mini{padding:3px 6px;}
+}
 </style>
 </head>
 <body>
@@ -256,11 +341,12 @@ tbody tr:hover td{background:var(--hover);}
           <div class="right"><select class="sel-ex" id="exSelect" onchange="renderCharts()" aria-label="选择动作"></select></div>
         </div>
         <div class="charts">
-          <div class="chart-box"><h3>1RM 与重量趋势</h3><div class="cap" id="trendCap">按动作查看力量增长</div><div class="chart-wrap"><canvas id="chartTrend"></canvas></div></div>
+          <div class="chart-box"><h3>重量趋势</h3><div class="cap" id="weightCap">按动作查看负重变化</div><div class="chart-wrap"><canvas id="chartWeight"></canvas></div></div>
+          <div class="chart-box"><h3>估算 1RM 趋势</h3><div class="cap" id="rmCap">按动作查看力量水平变化</div><div class="chart-wrap"><canvas id="chartRm"></canvas></div></div>
           <div class="chart-box"><h3>各部位训练容量</h3><div class="cap">组容量 = 组数 × 次数 × 重量</div><div class="chart-wrap"><canvas id="chartPart"></canvas></div></div>
           <div class="chart-box"><h3>动作最佳 1RM 排行</h3><div class="cap">每个动作历史最高估算 1RM</div><div class="chart-wrap"><canvas id="chartRank"></canvas></div></div>
           <div class="chart-box"><h3>每周训练容量</h3><div class="cap">按自然周（周一为首日）汇总</div><div class="chart-wrap"><canvas id="chartWeek"></canvas></div></div>
-          <div class="chart-box"><h3>肌群训练量平衡</h3><div class="cap">各部位容量占比 vs 均衡参考线</div><div class="chart-wrap"><canvas id="chartRadar"></canvas></div></div>
+          <div class="chart-box chart-box--square"><h3>肌群训练量平衡</h3><div class="cap">各部位容量占比 vs 均衡参考线</div><div class="chart-wrap"><canvas id="chartRadar"></canvas></div></div>
         </div>
       </div>
       <div class="section">
@@ -453,7 +539,8 @@ const ICON = {
   x:        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   check:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
   trash:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5a1.5 1.5 0 001.5 1.4h6.4a1.5 1.5 0 001.5-1.4L18 7"/><path d="M10 11v6M14 11v6"/></svg>',
-  warn:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5L2.8 20h18.4L12 4.5z"/><path d="M12 10v4M12 17h.01"/></svg>'
+  warn:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5L2.8 20h18.4L12 4.5z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  trendFlat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M7 8.5L3.5 12 7 15.5M17 8.5l3.5 3.5L17 15.5"/></svg>'
 };
 
 /* ============================================================================
@@ -640,7 +727,7 @@ function analyzeExercise(exName){
   let suggest = buildSuggest(lib, last, range);
   if(deload.needed && suggest.type !== 'decrease'){
     const dw = roundStep((Number(last.weight)||0) * (1 - ENGINE.deloadDropPct), lib ? lib.equip : '');
-    suggest = { type:'deload', icon:'🛌', act:'建议减载', target:`${fmt(dw)} kg`,
+    suggest = { type:'deload', icon:'deload', act:'建议减载', target:`${fmt(dw)} kg`,
       text:`${esc(deload.reason)}。建议降到 ${fmt(dw)} kg（−${Math.round(ENGINE.deloadDropPct*100)}%）、组数减 1，做一周减载再冲。` };
   }
 
@@ -1128,16 +1215,43 @@ function renderCharts(){
 
   const exName = document.getElementById('exSelect').value;
   const logs = logsOf(exName);
-  document.getElementById('trendCap').textContent = exName ? `${exName} · ${logs.length} 次记录` : '按动作查看力量增长';
-  upsertChart('trend','chartTrend', () => ({
+  const labels = logs.map(l => l.date.slice(5));
+  const wData = logs.map(l => Number(l.weight)||0);
+  const rmData = logs.map(l => Math.round(calcE1rm(l)*10)/10);
+  const lastRm = rmData.length ? rmData[rmData.length-1] : 0;
+  const firstRm = rmData.length ? rmData[0] : 0;
+  const rmDelta = (firstRm > 0 && lastRm > 0) ? ((lastRm - firstRm) / firstRm * 100) : null;
+
+  document.getElementById('weightCap').textContent = exName
+    ? `${exName} · 共 ${logs.length} 次记录`
+    : '按动作查看负重变化';
+  document.getElementById('rmCap').textContent = exName && lastRm > 0
+    ? (rmDelta === null ? `最新 ${fmt(lastRm)} kg`
+        : `最新 ${fmt(lastRm)} kg · 较首次 ${rmDelta >= 0 ? '+' : '−'}${Math.abs(rmDelta).toFixed(1)}%`)
+    : '按动作查看力量水平变化';
+
+  upsertChart('weight','chartWeight', () => ({
     type:'line',
-    data:{ labels: logs.map(l => l.date.slice(5)), datasets:[
-      { label:'重量(kg)', data: logs.map(l => Number(l.weight)||0), borderColor:C.c1, backgroundColor:C.c1+'22', tension:.3, pointRadius:3, borderWidth:2 },
-      { label:'估算1RM(kg)', data: logs.map(l => Math.round(calcE1rm(l)*10)/10), borderColor:C.c2, backgroundColor:C.c2+'22', tension:.3, pointRadius:3, borderWidth:2, borderDash:[4,3] }
+    data:{ labels, datasets:[
+      { label:'重量(kg)', data:wData, borderColor:C.c1, backgroundColor:C.c1+'2e', fill:true,
+        tension:.3, pointRadius:3, pointHoverRadius:5, borderWidth:2 }
     ]},
     options:{ responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{ legend:{ labels:{ boxWidth:10, boxHeight:10, padding:10 } } },
-      scales:{ x:{ grid:{ color:C.grid }, ticks:{ maxRotation:45 } }, y:{ grid:{ color:C.grid }, title:{ display:true, text:'kg' } } } }
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ color:C.grid }, ticks:{ maxRotation:45, autoSkip:true, maxTicksLimit:8 } }, y:{ grid:{ color:C.grid }, ticks:{ maxTicksLimit:6 }, title:{ display:true, text:'kg' } } } }
+  }));
+
+  upsertChart('rm','chartRm', () => ({
+    type:'line',
+    data:{ labels, datasets:[
+      { label:'估算1RM(kg)', data:rmData, borderColor:C.c2, backgroundColor:C.c2+'2e', fill:true,
+        tension:.3, pointRadius:3, pointHoverRadius:5, borderWidth:2 }
+    ]},
+    options:{ responsive:true, maintainAspectRatio:false, animation:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ color:C.grid }, ticks:{ maxRotation:45, autoSkip:true, maxTicksLimit:8 } }, y:{ grid:{ color:C.grid }, ticks:{ maxTicksLimit:6 }, title:{ display:true, text:'kg' } } } }
   }));
 
   const partVol = {};
@@ -1190,21 +1304,33 @@ function renderCharts(){
   upsertChart('radar','chartRadar', () => ({
     type:'radar',
     data:{ labels:parts, datasets:[
-      { label:'当前占比 %', data:parts.map(p => +(partVol[p]/total*100).toFixed(1)), borderColor:C.c1, backgroundColor:C.c1+'33', borderWidth:2, pointRadius:3 },
-      { label:'均衡参考 %', data:parts.map(() => +ideal.toFixed(1)), borderColor:C.c4, backgroundColor:'transparent', borderWidth:1, borderDash:[4,3], pointRadius:0 }
+      { label:'当前占比', data:parts.map(p => +(partVol[p]/total*100).toFixed(1)), borderColor:C.c1, backgroundColor:C.c1+'33', borderWidth:2, pointRadius:3 },
+      { label:'均衡参考', data:parts.map(() => +ideal.toFixed(1)), borderColor:C.c4, backgroundColor:'transparent', borderWidth:1, borderDash:[4,3], pointRadius:0 }
     ]},
     options:{ responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{ legend:{ labels:{ boxWidth:10, boxHeight:10, padding:10 } } },
+      plugins:{ legend:{ labels:{ boxWidth:9, boxHeight:9, padding:8, font:{ size:10 } } } },
       scales:{ r:{ grid:{ color:C.grid }, angleLines:{ color:C.grid }, pointLabels:{ font:{ size:11 } }, ticks:{ display:false }, suggestedMin:0 } } }
   }));
 }
 
+// 热力图按日聚合：容量 / 部位 / 动作数 / 组数，供悬浮提示使用
+let HM_INFO = {};
+
 function renderHeatmap(){
   const el = document.getElementById('heatmap');
-  const volByDate = {};
+  HM_INFO = {};
   state.logs.filter(l => l.status !== '休息日').forEach(l => {
-    volByDate[l.date] = (volByDate[l.date]||0) + calcVolume(l);
+    const d = l.date;
+    if(!d) return;
+    const o = HM_INFO[d] || (HM_INFO[d] = { vol:0, parts:new Set(), ex:new Set(), sets:0 });
+    o.vol += calcVolume(l);
+    const part = l.part || partOfExercise(l.exercise);
+    if(part) o.parts.add(part);
+    if(l.exercise) o.ex.add(l.exercise);
+    o.sets += Number(l.sets) || 0;
   });
+  const volByDate = {};
+  Object.keys(HM_INFO).forEach(d => { volByDate[d] = HM_INFO[d].vol; });
   const vals = Object.values(volByDate).filter(v => v > 0);
   const maxV = vals.length ? Math.max(...vals) : 1;
 
@@ -1226,25 +1352,184 @@ function renderHeatmap(){
       lv = ratio > 0.75 ? 4 : ratio > 0.5 ? 3 : ratio > 0.25 ? 2 : 1;
     }
     const future = ds > tstr ? ' future' : '';
-    const tip = v > 0 ? `${ds}　容量 ${Math.round(v)} kg` : `${ds}　无训练`;
-    html += `<div class="hm-cell l${lv}${future}" title="${esc(tip)}"></div>`;
+    const info = HM_INFO[ds];
+    const tip = info && info.vol > 0
+      ? `${ds} ${weekdayCN(ds)}　容量 ${Math.round(info.vol)} kg　部位 ${heatParts(info)}　${info.ex.size} 个动作 / ${info.sets} 组`
+      : `${ds} ${weekdayCN(ds)}　无训练`;
+    html += `<div class="hm-cell l${lv}${future}" data-date="${ds}" aria-label="${esc(tip)}"></div>`;
   }
   el.innerHTML = html;
+
+  // 自定义悬浮提示（原生 title 无法换行，且拿不到部位等聚合信息）
+  let lastHmCell = null;
+  el.onmousemove = e => {
+    const cell = e.target && e.target.closest ? e.target.closest('.hm-cell') : null;
+    if(!cell || !cell.dataset.date){
+      if(lastHmCell){ lastHmCell = null; hideSparkTip(); }
+      return;
+    }
+    if(cell === lastHmCell) return;   // 同一格内移动不重复计算
+    lastHmCell = cell;
+    showHeatTip(cell);
+  };
+  el.onmouseleave = () => { lastHmCell = null; hideSparkTip(); };
 }
 
-function sparkline(vals, w, h, color){
-  if(vals.length < 2) return '';
+// 按固定部位顺序输出，未归类的放最后
+function heatParts(info){
+  const known = PART_ORDER.filter(p => info.parts.has(p));
+  const rest = [...info.parts].filter(p => !PART_ORDER.includes(p));
+  return known.concat(rest).join('、') || '未分类';
+}
+
+function showHeatTip(cell){
+  const ds = cell.dataset.date;
+  const info = HM_INFO[ds];
+  const tip = getSparkTip();
+  const wd = weekdayCN(ds);
+  tip.classList.add('ht');
+  if(info && info.vol > 0){
+    const parts = PART_ORDER.filter(p => info.parts.has(p))
+      .concat([...info.parts].filter(p => !PART_ORDER.includes(p)));
+    const chips = (parts.length ? parts : ['未分类'])
+      .map(p => `<span class="tag ${PART_CLASS[p] || ''}">${esc(p)}</span>`).join('');
+    tip.innerHTML =
+      `<div class="ht-head">${esc(ds)} ${esc(wd)}</div>` +
+      `<div class="ht-row"><span class="ht-vol">${esc(fmt(Math.round(info.vol)))}<em>kg</em></span>` +
+        `<span class="ht-meta">${info.sets} 组 · ${info.ex.size} 个动作</span></div>` +
+      `<div class="ht-parts">${chips}</div>`;
+  }else{
+    tip.innerHTML =
+      `<div class="ht-head">${esc(ds)} ${esc(wd)}</div>` +
+      `<div class="ht-empty">${ds > todayStr() ? '未来日期' : '无训练'}</div>`;
+  }
+  tip.classList.add('show');
+  const r = cell.getBoundingClientRect();
+  const tr = tip.getBoundingClientRect();
+  let left = r.left + r.width / 2 - tr.width / 2;
+  left = Math.max(8, Math.min(window.innerWidth - tr.width - 8, left));
+  let top = r.top - tr.height - 8;
+  if(top < 8) top = r.bottom + 8;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+
+/* 趋势线：悬浮到任意数据点可查看该次训练的日期 / 1RM / 重量×次数 / 环比 */
+const SPARK_POINTS = {};   // exName -> [{cx, cy, v, date, log}]
+let sparkTipEl = null;
+
+// 建议目标值：把数字与单位拆开，数字做主视觉、单位降级
+function targetHtml(target){
+  const t = String(target == null ? '' : target).trim();
+  const m = t.match(/^([\d.,]+)\s*(.*)$/);
+  if(!m) return esc(t);
+  const unit = m[2] ? `<em>${esc(m[2])}</em>` : '';
+  return esc(m[1]) + unit;
+}
+
+function sparkline(logs, w, h, color, exName){
+  if(!logs || logs.length < 2) return '';
+  const vals = logs.map(calcE1rm);
   const min = Math.min(...vals), max = Math.max(...vals);
   const range = (max - min) || 1;
-  const pts = vals.map((v,i) => {
-    const x = (i/(vals.length-1))*w;
-    const y = h - 3 - ((v-min)/range)*(h-6);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  // 四周留内边距，避免首末点的圆被 viewBox 边裁掉
+  const padX = 4.5, padY = 4.5;
+  const innerW = Math.max(1, w - padX * 2);
+  const innerH = Math.max(1, h - padY * 2);
+  const pts = vals.map((v,i) => ({
+    cx: padX + (i/(vals.length-1))*innerW,
+    cy: padY + (1 - (v-min)/range)*innerH,
+    v,
+    date: logs[i].date,
+    log: logs[i]
+  }));
+  if(exName) SPARK_POINTS[exName] = { pts, w, padX };
+  const poly = pts.map(p => `${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(' ');
+  const last = pts[pts.length-1];
+  const hits = pts.map((p,i) =>
+    `<circle class="sp-hit" data-i="${i}" cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="5.5" fill="transparent"/>`).join('');
+  return `<span class="spark-wrap" data-ex="${esc(exName || '')}">
+    <svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(exName || '趋势')} 估算1RM 趋势">
+      <polyline points="${poly}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
+      <circle class="sp-last" cx="${last.cx.toFixed(1)}" cy="${last.cy.toFixed(1)}" r="2.6" fill="${color}"/>
+      <circle class="sp-focus" r="3.4" fill="${color}" opacity="0" pointer-events="none"/>
+      ${hits}
+    </svg>
+  </span>`;
+}
+
+function getSparkTip(){
+  if(!sparkTipEl){
+    sparkTipEl = document.createElement('div');
+    sparkTipEl.className = 'sp-tip';
+    sparkTipEl.setAttribute('role', 'tooltip');
+    document.body.appendChild(sparkTipEl);
+  }
+  return sparkTipEl;
+}
+
+function showSparkTip(x, rect, p, idx, pts){
+  const tip = getSparkTip();
+  tip.classList.remove('ht');   // 切回趋势线版式
+  const d = p.log || {};
+  const prev = idx > 0 ? pts[idx-1] : null;
+  let deltaHtml = '';
+  if(prev && prev.v > 0){
+    const dd = (p.v - prev.v) / prev.v * 100;
+    const cls = dd > 0.5 ? 'up' : dd < -0.5 ? 'down' : 'flat';
+    const sign = cls === 'up' ? '+' : cls === 'down' ? '−' : '±';
+    deltaHtml = `<div class="sp-delta ${cls}">较上次 ${sign}${Math.abs(dd).toFixed(1)}%</div>`;
+  }
+  const body = (Number(d.weight) > 0 || Number(d.reps) > 0)
+    ? `${esc(fmt(d.weight))} kg × ${esc(d.reps)}${d.rpe ? (' @RPE' + esc(d.rpe)) : ''}` : '未记录重量/次数';
+  tip.innerHTML =
+    `<div class="sp-date">${esc(String(p.date).slice(5))}${idx === pts.length-1 ? ' · 最近一次' : ''}</div>` +
+    `<div class="sp-main">${esc(fmt(p.v))}<span> kg 1RM</span></div>` +
+    `<div class="sp-sub">${body}</div>` + deltaHtml;
+  tip.classList.add('show');
+  const r = tip.getBoundingClientRect();
+  let left = x - r.width / 2;
+  left = Math.max(8, Math.min(window.innerWidth - r.width - 8, left));
+  // 默认显示在趋势线下方（上方是数据条，避免遮挡关键信息）；下方空间不足时翻到上方
+  let top = rect.bottom + 8;
+  if(top + r.height > window.innerHeight - 8) top = Math.max(8, rect.top - r.height - 10);
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+
+function hideSparkTip(){
+  if(sparkTipEl) sparkTipEl.classList.remove('show');
+}
+
+function bindSparklines(){
+  const grid = document.getElementById('anaGrid');
+  if(!grid) return;
+  grid.querySelectorAll('.spark-wrap').forEach(wrap => {
+    const svg = wrap.querySelector('svg');
+    const meta = SPARK_POINTS[wrap.dataset.ex];
+    if(!svg || !meta || meta.pts.length < 2) return;
+    const pts = meta.pts, sw = meta.w, spx = meta.padX;
+    const focus = wrap.querySelector('.sp-focus');
+    wrap.addEventListener('mousemove', e => {
+      const r = svg.getBoundingClientRect();
+      if(!r.width) return;
+      const userX = ((e.clientX - r.left) / r.width) * sw;          // 换算到 SVG 用户坐标
+      const ratio = Math.max(0, Math.min(1, (userX - spx) / (sw - spx * 2)));
+      let idx = Math.round(ratio * (pts.length - 1));
+      idx = Math.max(0, Math.min(pts.length - 1, idx));
+      const p = pts[idx];
+      if(focus){
+        focus.setAttribute('cx', p.cx.toFixed(1));
+        focus.setAttribute('cy', p.cy.toFixed(1));
+        focus.setAttribute('opacity', '1');
+      }
+      showSparkTip(e.clientX, r, p, idx, pts);
+    });
+    wrap.addEventListener('mouseleave', () => {
+      if(focus) focus.setAttribute('opacity', '0');
+      hideSparkTip();
+    });
   });
-  const lastPt = pts[pts.length-1].split(',');
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
-    <polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
-    <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="2.6" fill="${color}"/></svg>`;
 }
 
 // ===== 渐进超负荷页：部位 / 动作 级联筛选 =====
@@ -1354,9 +1639,12 @@ function renderProg(){
     grid.innerHTML = list.map(a => {
       const part = (a.lib && a.lib.part) || a.last.part || '';
       const pc = PART_CLASS[part] || '';
-      const trendBadge = a.trend === 'up' ? `<span class="badge-up">▲ 进步 ${(a.delta*100).toFixed(1)}%</span>`
-                      : a.trend === 'down' ? `<span class="badge-down">▼ 退步 ${Math.abs(a.delta*100).toFixed(1)}%</span>`
-                      : `<span class="badge-flat">● 维持</span>`;
+      const dpct = Math.abs(a.delta * 100);
+      const trendBadge = a.trend === 'up'
+          ? `<span class="badge-up" title="最近一次估算1RM 比上一次高 ${dpct.toFixed(1)}%">${ICON.increase}<span>进步 ${dpct.toFixed(1)}%</span></span>`
+        : a.trend === 'down'
+          ? `<span class="badge-down" title="最近一次估算1RM 比上一次低 ${dpct.toFixed(1)}%">${ICON.decrease}<span>退步 ${dpct.toFixed(1)}%</span></span>`
+          : `<span class="badge-flat" title="最近一次与上一次估算1RM 基本持平（阈值 ±${ENGINE.trendUpPct*100}%）">${ICON.trendFlat}<span>维持${dpct > 0.1 ? ' ±' + dpct.toFixed(1) + '%' : ''}</span></span>`;
       const prBadge = (a.isPRWeight || a.isPRe1rm) ? `<span class="pr">${ICON.trophy}新纪录</span>` : '';
       const color = a.trend === 'up' ? cssVar('--good') : a.trend === 'down' ? cssVar('--bad') : cssVar('--warn');
       const s = a.suggest;
@@ -1374,9 +1662,11 @@ function renderProg(){
 
       return `<div class="ana-card">
         <div class="ana-head">
-          <span class="tag ${pc}">${esc(part || '—')}</span>
-          <span class="nm">${esc(a.exName)}</span>
-          ${prBadge}
+          <div class="ana-title">
+            <span class="tag ${pc}">${esc(part || '—')}</span>
+            <span class="nm" title="${esc(a.exName)}">${esc(a.exName)}</span>
+            ${prBadge}
+          </div>
           <div class="right">${trendBadge}</div>
         </div>
         <div class="suggest ${s.type}">
@@ -1384,21 +1674,23 @@ function renderProg(){
           <div class="body">
             <div class="s-top">
               <span class="act ${s.type}">${esc(s.act)}</span>
-              <span class="target">${esc(s.target)}</span>
+              <span class="target">${targetHtml(s.target)}</span>
             </div>
             <div class="txt">${s.text}</div>
           </div>
         </div>
         <div class="data-strip">
-          <div class="cell"><span class="k">历史最大</span><span class="v">${esc(fmt(a.bestWeight))} kg</span></div>
-          <div class="cell"><span class="k">最佳 1RM</span><span class="v">${esc(fmt(a.bestE1rm))} kg</span></div>
+          <div class="cell"><span class="k">历史最大</span><span class="v">${esc(fmt(a.bestWeight))}<em>kg</em></span></div>
+          <div class="cell"><span class="k">最佳 1RM</span><span class="v">${esc(fmt(a.bestE1rm))}<em>kg</em></span></div>
           <div class="cell"><span class="k">最近训练</span><span class="v">${esc(a.last.date.slice(5))}</span></div>
         </div>
-        <div class="recent-row">
-          <span>最近 ${esc(fmt(a.last.weight))} kg × ${esc(a.last.reps)}${a.last.rpe ? ' @RPE' + esc(a.last.rpe) : ''}</span>
-          <span class="spark">${sparkline(a.e1rms, 108, 26, color)}</span>
+        <div class="ana-foot">
+          <div class="recent-row">
+            <span class="rt">最近 <b>${esc(fmt(a.last.weight))}</b> kg × <b>${esc(a.last.reps)}</b>${a.last.rpe ? ' <span class="rpe">@RPE' + esc(a.last.rpe) + '</span>' : ''}</span>
+            ${sparkline(a.logs, 132, 26, color, a.exName)}
+          </div>
+          ${goalHtml}
         </div>
-        ${goalHtml}
       </div>`;
     }).join('');
   }
@@ -1412,6 +1704,9 @@ function renderProg(){
   grid.querySelectorAll('.js-goal').forEach(btn => {
     btn.addEventListener('click', () => openGoalModal(btn.dataset.ex));
   });
+
+  // 趋势线悬浮交互
+  bindSparklines();
 }
 
 function renderLogs(){
